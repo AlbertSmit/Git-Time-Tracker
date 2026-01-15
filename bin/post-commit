@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+const tracker = require('../src/tracker');
+
+tracker.trackCommit();

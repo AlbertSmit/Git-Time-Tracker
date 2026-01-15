@@ -1,0 +1,106 @@
+#!/bin/bash
+# Git Time Tracker - post-commit hook
+# Automatically tracks commit metadata for time tracking
+
+set -e
+
+CONFIG_FILE="$HOME/.git-time-tracker/config.json"
+ENTRIES_FILE="$HOME/.git-time-tracker/entries.json"
+
+get_repo_name() {
+    local remote_url
+    remote_url=$(git remote get-url origin 2>/dev/null || echo "")
+    
+    if [[ -z "$remote_url" ]]; then
+        basename "$(pwd)"
+        return
+    fi
+    
+    if command -v python3 >/dev/null 2>&1; then
+        local alias
+        alias=$(python3 -c "
+import json
+with open('$CONFIG_FILE', 'r') as f:
+    config = json.load(f)
+aliases = config.get('repo_aliases', {})
+print(aliases.get('$remote_url', ''))
+" 2>/dev/null)
+        
+        if [[ -n "$alias" ]]; then
+            echo "$alias"
+            return
+        fi
+    fi
+    
+    echo "$remote_url" | sed 's/.*[\/:]\([^\/]*\)\.git$/\1/' | sed 's/.*[\/:]\([^\/]*\)$/\1/'
+}
+
+get_branch_name() {
+    git rev-parse --abbrev-ref HEAD
+}
+
+get_category() {
+    local remote_url
+    remote_url=$(git remote get-url origin 2>/dev/null || echo "")
+    
+    if [[ -z "$remote_url" ]]; then
+        echo "private"
+        return
+    fi
+    
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c "
+import json
+import sys
+
+with open('$CONFIG_FILE', 'r') as f:
+    config = json.load(f)
+
+remote_url = '''$remote_url'''
+work_repos = config.get('work_repos', [])
+
+for work_repo in work_repos:
+    if work_repo in remote_url:
+        print('work')
+        sys.exit(0)
+
+print('private')
+" 2>/dev/null && return
+    fi
+    
+    echo "private"
+}
+
+timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+repo=$(get_repo_name)
+branch=$(get_branch_name)
+category=$(get_category)
+
+python3 << PYTHON
+import json
+import os
+
+entries_file = os.path.expanduser('$ENTRIES_FILE')
+timestamp = '$timestamp'
+repo = '''$repo'''
+branch = '''$branch'''
+category = '''$category'''
+
+new_entry = {
+    'timestamp': timestamp,
+    'repo': repo,
+    'branch': branch,
+    'category': category
+}
+
+try:
+    with open(entries_file, 'r') as f:
+        entries = json.load(f)
+except (FileNotFoundError, json.JSONDecodeError):
+    entries = []
+
+entries.append(new_entry)
+
+with open(entries_file, 'w') as f:
+    json.dump(entries, f, indent=2)
+PYTHON

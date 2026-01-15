@@ -1,0 +1,26 @@
+[
+  {
+    "timestamp": "2026-01-15T11:34:12Z",
+    "repo": "repo",
+    "branch": "main",
+    "category": "private"
+  },
+  {
+    "timestamp": "2026-01-15T11:34:30Z",
+    "repo": "work-repo",
+    "branch": "main",
+    "category": "private"
+  },
+  {
+    "timestamp": "2026-01-15T11:34:47Z",
+    "repo": "work-repo",
+    "branch": "main",
+    "category": "work"
+  },
+  {
+    "timestamp": "2026-01-15T11:36:20Z",
+    "repo": "git-time-sync",
+    "branch": "main",
+    "category": "private"
+  }
+]

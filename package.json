@@ -1,0 +1,20 @@
+{
+  "name": "git-time-tracker",
+  "version": "1.0.0",
+  "description": "Global git hook for tracking time spent on commits",
+  "main": "src/cli.js",
+  "bin": {
+    "gtt": "./bin/gtt"
+  },
+  "scripts": {
+    "post-commit": "node bin/post-commit",
+    "install": "node bin/post-commit"
+  },
+  "keywords": [
+    "git",
+    "time-tracking",
+    "productivity"
+  ],
+  "author": "AlbertSmit <albert@kaliber.net>",
+  "license": "MIT"
+}
